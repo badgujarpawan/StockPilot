@@ -1,11 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select, update
-from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
 from app.database import get_database
 from app.models import Order, Product, Stock, StockMovement, Warehouse
 from app.schemas import OrderCreate
+from app.services.stock import change_stock_balance
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -37,9 +37,12 @@ def create_sale(data: OrderCreate, database: Session = Depends(get_database)):
 @router.post("/purchases")
 def create_purchase(data: OrderCreate, database: Session = Depends(get_database)):
     try:
-        statement = insert(Stock).values(product_id=data.product_id, warehouse_id=data.warehouse_id, quantity=data.quantity)
-        statement = statement.on_conflict_do_update(index_elements=["product_id", "warehouse_id"], set_={"quantity": Stock.quantity + data.quantity})
-        database.execute(statement)
+        change_stock_balance(
+            database,
+            product_id=data.product_id,
+            warehouse_id=data.warehouse_id,
+            quantity_change=data.quantity,
+        )
         order = Order(type="purchase", product_id=data.product_id, warehouse_id=data.warehouse_id, quantity=data.quantity, supplier_id=data.supplier_id)
         database.add(order)
         database.add(StockMovement(product_id=data.product_id, warehouse_id=data.warehouse_id, quantity_change=data.quantity, reason="purchase"))
@@ -69,9 +72,12 @@ def cancel_order(order_id: int, database: Session = Depends(get_database)):
         raise HTTPException(status_code=404, detail="Order not found; it may already have been removed")
     try:
         if order.type == "sale":
-            statement = insert(Stock).values(product_id=order.product_id, warehouse_id=order.warehouse_id, quantity=order.quantity)
-            statement = statement.on_conflict_do_update(index_elements=["product_id", "warehouse_id"], set_={"quantity": Stock.quantity + order.quantity})
-            database.execute(statement)
+            change_stock_balance(
+                database,
+                product_id=order.product_id,
+                warehouse_id=order.warehouse_id,
+                quantity_change=order.quantity,
+            )
             reversal = order.quantity
             reason = "sale cancelled"
         else:

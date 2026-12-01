@@ -1,12 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import case, func, select, true, update
-from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
 from app.database import get_database
 from app.models import Product, Stock, StockMovement, Warehouse
 from app.schemas import StockReceive
+from app.services.stock import change_stock_balance
 
 router = APIRouter(tags=["Inventory"])
 
@@ -23,18 +23,13 @@ def receive_stock(
     data: StockReceive,
     database: Session = Depends(get_database),
 ):
-    statement = insert(Stock).values(
-        product_id=data.product_id,
-        warehouse_id=data.warehouse_id,
-        quantity=data.quantity,
-    )
-    statement = statement.on_conflict_do_update(
-        index_elements=["product_id", "warehouse_id"],
-        set_={"quantity": Stock.quantity + data.quantity},
-    )
-
     try:
-        database.execute(statement)
+        change_stock_balance(
+            database,
+            product_id=data.product_id,
+            warehouse_id=data.warehouse_id,
+            quantity_change=data.quantity,
+        )
         database.add(StockMovement(
             product_id=data.product_id,
             warehouse_id=data.warehouse_id,
@@ -93,16 +88,12 @@ def transfer_stock(
                 detail="Not enough stock at the source warehouse",
             )
 
-        statement = insert(Stock).values(
+        change_stock_balance(
+            database,
             product_id=data.product_id,
             warehouse_id=data.to_warehouse_id,
-            quantity=data.quantity,
+            quantity_change=data.quantity,
         )
-        statement = statement.on_conflict_do_update(
-            index_elements=["product_id", "warehouse_id"],
-            set_={"quantity": Stock.quantity + data.quantity},
-        )
-        database.execute(statement)
 
         database.add_all([
             StockMovement(

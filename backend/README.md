@@ -6,6 +6,10 @@
 python -m uvicorn app.main:app --reload
 ```
 
+## Database configuration
+
+The backend uses the local `stockpilot.db` SQLite file when `DATABASE_URL` is not set. For a hosted PostgreSQL database, set `DATABASE_URL` in the hosting provider's private environment settings to the Supabase Session Pooler URI. Never commit the URI or database password to GitHub. PostgreSQL connections use SSL and the `psycopg` driver.
+
 ## Synthetic ML forecast demo
 
 The forecast demo has a locally trained linear regression model. The deterministic generator creates 21,930 synthetic daily sales rows across two full years across 15 demo products and two demo warehouses. It trains on earlier dates, evaluates on the later 20%, and reports its holdout error. Generated rows are stored separately from the inventory database.
