@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f39">
+  <title>Overview · StockPilot</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+    <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="auth-brand">StockPilot</div>
+      <h1 id="auth-title">Manager sign in</h1>
+      <p id="auth-description">Sign in to manage your inventory and sales.</p>
+
+      <form id="login-form">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email"
+               autocomplete="username" required>
+
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password"
+               autocomplete="current-password" required>
+
+        <button class="button primary" type="submit">Sign in</button>
+      </form>
+
+      <form id="register-form" hidden>
+        <label for="register-email">Manager email</label>
+        <input id="register-email" name="email" type="email"
+               autocomplete="email" required>
+
+        <label for="register-password">Password</label>
+        <input id="register-password" name="password" type="password"
+               minlength="8" autocomplete="new-password" required>
+
+        <label for="register-confirm-password">Confirm password</label>
+        <input id="register-confirm-password" name="confirm_password"
+               type="password" minlength="8"
+               autocomplete="new-password" required>
+
+        <button class="button primary" type="submit">Create manager account</button>
+      </form>
+
+      <p id="auth-message" role="status" aria-live="polite"></p>
+      <button id="auth-switch" class="text-button" type="button">
+        Create a manager account
+      </button>
+    </div>
+  </section>
+  <button type="button" class="skip" data-skip>Skip to content</button>
+  <aside class="sidebar" aria-label="Workspace sidebar">
+    <div class="brand-slot"></div>
+    <nav class="navigation" aria-label="Main navigation"></nav>
+    <div class="sidebar-foot">
+      <button type="button" class="sync-button" data-refresh>
+        <span class="sync-glyph" data-icon="refresh"></span>
+        <span><strong>Refresh data</strong><small data-sync>Waiting for first sync</small></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="breadcrumbs">
+        <button type="button" class="icon-button menu-button" aria-label="Open navigation" aria-haspopup="dialog" data-menu><span data-icon="menu"></span></button>
+        <span class="crumb-icon" data-icon="workspace"></span>
+        <span class="workspace-crumb">Workspace</span>
+        <span class="crumb-slash" aria-hidden="true">/</span>
+        <span id="breadcrumb">Overview</span>
+      </div>
+      <div class="top-actions">
+        <span id="health" class="api-status" role="status"><i></i>Connecting</span>
+        <button id="logout-button" class="button secondary" type="button">
+          Sign out
+        </button>
+        <button type="button" class="button primary top-receive" data-action="receive"><span data-icon="plus"></span>Receive stock</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1" aria-busy="true">
+      <div class="loading-state" role="status">Loading inventory data…</div>
+    </main>
+    <noscript>Turn on JavaScript to load your inventory and record stock changes.</noscript>
+  </div>
+
+  <dialog id="mobile-nav" class="drawer" aria-label="Workspace navigation">
+    <div class="drawer-head"><div class="brand-slot"></div><button type="button" class="icon-button" data-close-drawer aria-label="Close navigation"><span data-icon="close"></span></button></div>
+    <nav class="navigation" aria-label="Mobile navigation"></nav>
+    <div class="sidebar-foot">
+      <button type="button" class="sync-button" data-refresh><span class="sync-glyph" data-icon="refresh"></span><span><strong>Refresh data</strong><small data-sync>Waiting for first sync</small></span></button>
+    </div>
+  </dialog>
+
+  <dialog id="action-dialog" class="action-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div><div id="dialog-icon" class="icon-tile mint"></div><h2 id="dialog-title"></h2></div>
+      <button type="button" class="icon-button" data-close-dialog aria-label="Close form"><span data-icon="close"></span></button>
+    </div>
+    <div id="dialog-body"></div>
+  </dialog>
+  <div id="notices" class="notices" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
