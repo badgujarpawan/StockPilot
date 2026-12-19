@@ -2,6 +2,10 @@
 
 StockPilot is an inventory management project for tracking products across warehouses, recording stock changes and sales, and exploring demand forecasts.
 
+## Deployed Link
+
+https://stock-pilot-bay.vercel.app/
+
 ## Features
 
 - Product, warehouse, and supplier management
