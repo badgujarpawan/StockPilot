@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from math import ceil
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -34,6 +34,8 @@ def forecast_product(
         (first_history_day + timedelta(days=offset)).isoformat(): 0
         for offset in range(150)
     }
+    history_start = datetime.combine(first_history_day, time.min)
+    history_end = datetime.combine(today + timedelta(days=1), time.min)
 
     sales_rows = database.execute(
         select(
@@ -44,14 +46,14 @@ def forecast_product(
             Order.type == "sale",
             Order.product_id == product_id,
             Order.warehouse_id == warehouse_id,
-            func.date(Order.created_at) >= first_history_day.isoformat(),
-            func.date(Order.created_at) <= today.isoformat(),
+            Order.created_at >= history_start,
+            Order.created_at < history_end,
         )
         .group_by(func.date(Order.created_at))
     ).all()
 
     for sale_day, units_sold in sales_rows:
-        history[sale_day] = int(units_sold)
+        history[str(sale_day)] = int(units_sold)
 
     forecast_start = today + timedelta(days=1)
     forecast_end = today + timedelta(days=days)
