@@ -1,2 +1,13 @@
+[project]
+name = "stockpilot"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "psycopg[binary]",
+]
+
 [tool.vercel.scripts]
 build = "python -m app.services.ml_forecasting"
